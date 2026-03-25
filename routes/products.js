@@ -56,8 +56,19 @@ router.post('/', async function (req, res, next) {
     images: req.body.images,
     category: req.body.category
   })
-  await newProduct.save();
-  res.send(newProduct)
+  let savedProduct = await newProduct.save();
+
+  // Create corresponding inventory
+  let inventoryModel = require('../schemas/inventory');
+  let newInventory = new inventoryModel({
+    product: savedProduct._id,
+    stock: 0,
+    reserved: 0,
+    soldCount: 0
+  });
+  await newInventory.save();
+
+  res.send(savedProduct)
 })
 router.put('/:id', async function (req, res, next) {
   //cach 1
